@@ -7,6 +7,787 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.14.19] - 2026-11-30 — agent-harness chrome bundle and passive-deal-screener fixes
+
+Two community contributions: a cross-domain `chrome` harness manifest for agent-harness, and a clearer, steadier verdict test in passive-deal-screener. No renames; `claude plugin update` picks up the changed plugins.
+
+### Added
+- **agent-harness:** a `chrome` harness manifest bundling every skill that drives a browser (browser-automation, full-page-screenshot, playwright-pro, design-qa, demo-video, notebooklm), so `/cs-harness chrome <goal>` works across domains. `harness_manifest_builder.py` gains `--bundle NAME --include PATH` to build such cross-domain manifests. (#1185 via #1189, thanks @whatthetaff)
+
+### Changed
+- **passive-deal-screener:** the verdict test now runs in a written order (uncurable GP-behavior or structural RED → Pass; essential disclosures mostly missing → Pass as presented; else a merits verdict with conditions), an unstated loan maturity is probed rather than assumed (`GEN-09`, `EQUITY-07` only on a stated refi plan), the not-investment-advice notice is its own paragraph under every verdict and a `notice` field in JSON, and private-credit funds route to the `HML-` flags too. Two new eval fixtures and a refreshed equity example (#1188 via #1189, thanks @dhoovDB).
+
+## [2.14.18] - 2026-11-27 — EU regulatory refresh and database-schema-designer fixes
+
+The regulatory skills are checked again against the Official Journal as of 26 November 2026: the EU AI Act
+amendments in Regulation (EU) 2026/1744 (including the new Art 5 prohibitions that apply from 2 December 2026),
+the OJ status of EN 62304, and the latest CRA, NIS2 and DORA acts. database-schema-designer's seed example runs
+again. No renames; `claude plugin update` picks up the changed plugins.
+
+### Fixed
+- **database-schema-designer** (engineering-advanced-skills): the seed-data example had a mangled string (`"fakercompanycatchphrase"`) where it should call `faker.company.catchPhrase()`, and the ERD block had no `mermaid` language tag, so it rendered as plain text (#1176 via #1177, thanks @milddrunker).
+
+### Changed
+- **Regulatory accuracy refresh** (ra-qm-skills, medical-device-software, cra-readiness, nis2-readiness, dora-readiness, compliance-team-eu-ai-act, chief-ai-officer-advisor), checked 26 Nov 2026; every change names its clause or source and its confidence level:
+  - **medical-device-software / regulatory-affairs-head:** EN 62304 and EN IEC 81001-5-1 are now stated as *not cited* in the OJ under the MDR, checked through Implementing Decision 2026/2479 (9 Nov 2026), instead of "unconfirmed".
+  - **eu-ai-act-specialist:** Regulation (EU) 2026/1744 changes beyond the high-risk dates: new Art 5(1)(ba)/(bb) prohibitions (intimate imagery without consent, CSAM) from 2 Dec 2026, the Art 111(4) grace for Art 50(2) marking to 2 Dec 2026, Art 4 AI literacy as replaced, Art 10(5) moved to new Art 4a, national sandboxes by 2 Aug 2027, AI Office competence under Art 75. Fixed "Article 50 in force from 2 Aug 2025" (it applies from 2 Aug 2026). The obligation tracker and risk classifier know the new prohibitions and the generative-provider marking duty.
+  - **cra-readiness:** Delegated Regulation (EU) 2026/881 on delayed dissemination (Art 14(9)) added; harmonised-standards status as of Nov 2026 (EN 40000-1-1/-1-2 ratified, none cited); SRP launch confirmed from ENISA's press release; Digital Omnibus status updated to the Council mandate.
+  - **nis2-readiness:** pending changes in COM(2026) 13 (small mid-caps, ransomware data, ENISA registry) and the Digital Omnibus Council mandate (national single entry point, GDPR 96 h); 2026 Court referrals.
+  - **dora-readiness:** Delegated Regulation (EU) 2025/532 on subcontracting, the 18 Nov 2025 CTPP list and the Art 31(12) subsidiary window, and the Omnibus change to Art 19.
+
+## [2.14.17] - 2026-11-26 — app-store-optimization Google Play title limit fix
+
+One community bug fix. The app-store-optimization tools validated Google Play titles against the old 50-character
+limit; Google cut it to 30 in 2021, so a too-long title passed every check. No renames; `claude plugin update`
+picks up marketing-skills.
+
+### Fixed
+- **app-store-optimization** (marketing-skills): `metadata_optimizer.py`, `localization_helper.py` and `launch_checklist.py` now enforce Google Play's 30-character app title limit instead of 50. SKILL.md, the README, the platform-requirements reference, the audit template and the example output are corrected to match; Apple limits are unchanged (#1172 via #1173, thanks @Walentalien).
+
+## [2.14.16] - 2026-11-23 — scrum-master forecast and stock-analysis rate fixes
+
+Two community bug fixes. scrum-master's Monte Carlo forecast now reports "X% confidence" as a total that X% of
+simulated futures reach, so higher confidence means a smaller commitment; before, the 95% figure was one only 5%
+of futures reached. stock-analysis reads `"1.5%"` as 1.5% instead of 150%, and warns on stage-1 growth above
+100%/yr. No renames; `claude plugin update` picks up pm-skills and finance-skills.
+
+### Fixed
+- **scrum-master** (pm-skills): `velocity_analyzer.py`'s Monte Carlo forecast labelled the Xth percentile of simulated totals as "X% confidence", so the "95%" figure was a total only 5% of simulated futures reach. It now reports the (1 − X) percentile, so 70/85/95% confidence sit below the median. The forecasting guide, its delivery-probability formula and both expected-output fixtures are corrected to match (#1167, thanks @thejesh23).
+- **stock-analysis** (finance-skills): `valuation.py` read `"1.5%"` as 150% because the `%` was stripped before the bare-number heuristic ran, so a DCF valued at 62.41/share came out at 4398. An explicit `%` now always means percent, and a stage-1 growth above 100%/yr warns (#1168, thanks @thejesh23).
+
+## [2.14.15] - 2026-11-21 — video-studio, source-audit, game-universe-studio and a Codex plugin marketplace
+
+video-studio is a new plugin that takes a brief to a finished MP4 the way previz studios work: a free code
+animatic first, generated footage only for shots you approve, and a checked conform at the end. source-audit
+joins marketing-skills and checks every claim in a draft against the source it links to before you publish.
+Codex users can now install whole plugins with `codex plugin marketplace add alirezarezvani/claude-skills`, and
+CI proves each listed plugin loads in the real Codex CLI. game-universe-studio, a community contribution in
+engineering-advanced-skills, plans a browser game's assets as one manifest and checks it before you ship. No renames, so nothing needs a reinstall;
+`claude plugin update` picks up the new and changed plugins.
+
+### Added
+- **Codex plugin marketplace** (`.agents/plugins/marketplace.json`): `codex plugin marketplace add alirezarezvani/claude-skills` now lists 111 of our plugins, with the same sources, versions and metadata as `.claude-plugin/marketplace.json`. Generated by `scripts/sync_agents_marketplace.py`; `bump_plugin_versions.py` regenerates it and `check_plugin_json.py --all` fails on drift. Plugins Codex cannot load are left out and named by `--check`: nine with a SKILL.md at the plugin root (Codex lists only `skills/<name>/SKILL.md`; aeo, cinematic-shot-prompting and youtube-full still reach Codex through marketing-skills) and self-improving-agent, whose manifest name `si` Codex refuses. `check_harness_installs.py --harness codex` now installs every listed plugin with the real Codex CLI, one fresh home each, and fails if Codex does not list every skill. Contributed by @GamerDubz (#1157).
+- **game-universe-studio** (engineering-advanced-skills bundle): plan a browser game's assets as one JSON manifest (viewport, character turnaround and palette, sprite animations, procedural Web Audio cues, showcase card) and check it with `game_manifest_validator.py` before any art is generated. BLOCKERs for non-positive sprite and viewport values, gain outside (0, 1], frequencies outside 20 Hz to 20 kHz and showcase contrast below 4.5:1; warnings for missing turnaround views, palette size, gain above 0.4 and aspect-ratio mismatches. Contributed by @287523023qq-hue (#1161).
+- **source-audit** (marketing-skills bundle): pre-publish audit for drafts that cite links. Checks each claim against the source it points to and returns one verdict per claim (supported, partial, contradicted, not-found, unreachable, opinion) with a quoted passage, plus a fix list; `extract_claims.py` pulls every cited link with its paragraph context. Contributed by @zhengqiuyang (#1158).
+- **video-studio** (new top-level `video/` domain, one plugin): brief to finished MP4 the way previz studios work, with a free code animatic first and generated footage only for shots you approve. Four skills: `video-director` (brief gate that derives aspect and a voice-over word budget and refuses briefs over 180 s or with real people but no consent; quote-then-yes protocol for AI shot upgrades), `video-beat-board` (times each beat at 150 wpm narration and 180 wpm reading, refuses a script that does not fit and says how many words to cut), `video-animatic` (a `scene.v1` JSON compiles to one HTML page with a deterministic `window.__seek(t)`, Playwright renders it frame-exact at any aspect, a linter blocks unreadable text, flashes per WCAG 2.3.1 and low contrast, and keyframes plus a provider-neutral shot manifest feed optional upgrades) and `video-conform` (one ffmpeg pass to H.264/AAC with loudness to a named target, SRT captions, then QC on duration and loudness). Seven stdlib scripts; no script calls a generation service, and upgrades go through your own MCP connector after a per-shot quote. Ships the cs-video-director agent and `/cs-video`, `/cs-animatic`, `/cs-conform`.
+
+## [2.14.14] - 2026-11-17 — mobile-release, cloud-finops and support-ops
+
+Three new plugins outside regulatory work. mobile-release gets an iOS or Android update through App Store and
+Google Play review and decides whether to pause or widen a staged rollout. cloud-finops reads a FOCUS cost
+export from AWS, Azure or Google Cloud for allocation gaps, commitment coverage and cost spikes. support-ops
+checks SLA attainment on a business-hours clock, schedules agents per interval with Erlang C and finds tickets
+to deflect. All three are stdlib-only and call no provider API. cinematic-shot-prompting is now installable on
+its own. No renames, so nothing needs a reinstall; `claude plugin update` picks up the new and changed plugins
+(engineering-advanced-skills, business-growth-skills).
+
+### Added
+- **mobile-release** (new `engineering/mobile-release` plugin, also in the engineering-advanced-skills bundle): gets an iOS or Android release through App Store and Google Play review, then rolls it out safely. Three deterministic stdlib scripts: `ios_privacy_manifest_check.py` (required-reason API use in Swift/Objective-C against PrivacyInfo.xcprivacy, with the valid reason codes per category, SDK-only codes, missing purpose strings and third-party SDKs that ship no manifest); `android_release_check.py` (Play's target API rule by form factor and date, `android:exported`, debuggable and cleartext flags, restricted permissions that need a Play Console declaration, and 16 KB page alignment of bundled native libraries read from the ELF headers); and `rollout_gate.py` (PROCEED, HOLD or HALT for the next staged or phased step from a one-sided two-proportion test against the previous release plus Play's bad-behavior thresholds). Ships the cs-mobile-release agent, `/cs-mobile-release` and `/cs-rollout-gate`, three cited references and a release checklist. Distinct from app-store-optimization, which ranks a listing.
+- **cloud-finops** (new `engineering/cloud-finops` plugin, also in the engineering-advanced-skills bundle): FinOps on a FOCUS cost export from any provider. `allocation_check.py` (allocation coverage against required tags, case-variant tags that split one owner, the largest unallocated resources, shared costs that need a split rule), `commitment_check.py` (savings plan and reservation utilization, coverage, effective savings rate, unused commitment cost and the uncovered daily floor to size a purchase), and `cost_anomaly.py` (robust median/MAD anomalies that must also clear a relative and an absolute floor, plus unit cost half over half). Ships the cs-finops-analyst agent, `/cs-finops-review` and `/cs-cost-spike`, three cited references and a review template. No provider API calls; it reads the export you give it.
+- **support-ops** (new `business-growth/support-ops` plugin, also in the business-growth-skills bundle): support operations for a helpdesk team. `sla_check.py` (first-response and resolution attainment on a business-hours clock with holidays, open tickets past target counted as misses, at-risk tickets, backlog age), `staffing_plan.py` (Erlang C agents per interval for phone and chat, workload plus backlog drain for email, shrinkage and occupancy caps, gaps against the roster) and `deflection_finder.py` (Pareto contact reasons labelled FIX_ROOT_CAUSE, DEFLECT, AUTOMATE or REVIEW). Ships the cs-support-ops-lead agent, `/cs-support-sla`, `/cs-support-staffing` and `/cs-support-deflection`, and three cited references.
+
+### Changed
+- Skill-router hooks (UserPromptSubmit, off with `SKILL_ROUTER=0`) now ship in the three new plugins and hint them from the engineering-advanced-skills and business-growth-skills bundles, for release, cloud-cost and support-queue questions the model would otherwise answer from memory.
+- Headline counters: skills 422 → 428 (3 standalone plugins plus their bundle copies), tools 841 → 861, references 949 → 967, agents 133 → 136, commands 178 → 185, plugins 117 → 120. `business-growth/CLAUDE.md` lists support-ops.
+- **cinematic-shot-prompting** is now its own marketplace plugin (`/plugin install cinematic-shot-prompting@claude-code-skills`), so you can install it without the full marketing-skills bundle. It stays in the bundle too.
+
+## [2.14.13] - 2026-11-17 — NIS2, DORA and readme-polish
+
+Two new EU cyber-compliance plugins for laws that already apply: nis2-readiness for NIS2 and the German
+NIS2UmsuCG (in force since 6 December 2025), and dora-readiness for DORA (applies since 17 January 2025). Both
+compute the reporting clocks from your own timestamps, refuse to guess when data is missing, and never submit
+anything for you. Also new: readme-polish from the community. No renames, so nothing needs a reinstall;
+`claude plugin update` picks up the new and changed plugins (ra-qm-skills, engineering-advanced-skills).
+
+### Added
+- **readme-polish** (new `engineering/readme-polish` plugin, also in the engineering-advanced-skills bundle): upgrades an existing README to the standard of the leading repos in its own category. It calibrates the presentation tier against 2-3 peer repos, runs a 15-second first-screen test, marks every claim true, stale or invented, rewrites the hero and hierarchy, and gates the result with `scripts/check_readme.py`, a stdlib-only lint for dead local links, placeholder badges, broken or non-ASCII anchors, oversized mermaid diagrams, wide tables and a missing first-screen install command. Thanks to @zhengqiuyang for #1145. We trimmed SKILL.md under 100 lines (component selection, anti-patterns and triggers moved into its references) and registered it as a standalone marketplace plugin.
+- **nis2-readiness** (new `ra-qm-team/nis2-readiness` plugin, also in the ra-qm-skills bundle): NIS2 (Directive 2022/2555) and the German NIS2UmsuCG, in force since 6 December 2025. Four deterministic stdlib scripts: `nis2_scope_classifier.py` (Annex I/II sector, Recommendation 2003/361 size, essential or important under Art 3, size-independent cases, jurisdiction under Art 26, registration under Art 27 and BSIG §33, DORA overlap); `nis2_incident_clock.py` (significance under Art 23(3) or Implementing Regulation 2024/2690 for digital providers, the 24 h early warning, 72 h notification and one-month final report, report content, informing recipients); `art21_gap_check.py` (30 ids across Arts 20, 21, 23 and 27, with the 2024/2690 Annex section behind each); and `eu_cyber_regime_router.py`, which lays the NIS2, DORA, CRA and GDPR reporting clocks for one event side by side. Ships the cs-nis2-officer agent, `/cs-nis2-readiness`, `/cs-nis2-report` and `/cs-eu-cyber-scope`, three cited references and an incident runbook.
+- **dora-readiness** (new `ra-qm-team/dora-readiness` plugin, also in the ra-qm-skills bundle): DORA (Regulation 2022/2554) for EU financial entities. Three deterministic stdlib scripts: `dora_scope_check.py` (the Art 2(1) entity types, Art 2(3) exclusions, the Art 16 simplified framework, microenterprises, NIS2 overlap, critical ICT provider oversight); `dora_incident_classifier.py` (major-incident classification under Delegated Regulation 2024/1772 Arts 6-9 including recurring incidents, and the 2025/301 clock: initial 4 h after classification and within 24 h of awareness, intermediate 72 h, final one month, with the weekend rule that credit institutions, CCPs, trading venues and NIS2 entities do not get); and `register_of_information_check.py` (provider LEI, the Art 30(2) and 30(3) contract terms, Art 28(8) exit plans, Art 28(4) risk assessment, Art 29 concentration and third-country risk). Ships the cs-dora-officer agent, `/cs-dora-readiness` and `/cs-dora-incident`, three cited references and a major-incident runbook. Not to be confused with DORA delivery metrics, which stay in vpe-advisor.
+
+### Changed
+- `ra-qm-team` bundle description no longer carries a skill count, and `ra-qm-team/CLAUDE.md` lists the standalone readiness plugins. Headline counters: skills 418 → 422, tools 827 → 841, references 937 → 949, agents 131 → 133, commands 173 → 178, plugins 114 → 116.
+
+## [2.14.12] - 2026-11-16 — monetize, two math fixes, triage autonomy
+
+A patch release. New productivity plugin monetize, the cinematic-shot-prompting skill that reached `main` on
+2026-11-12 without a release entry, and two community fixes to statistics that were silently wrong: the Welch
+t-test confidence interval and the FMEA improvement percentage. No renames, so nothing needs a reinstall;
+`claude plugin update` picks up the changed plugins (marketing-skills, engineering-advanced-skills,
+statistical-analyst, ra-qm-skills, compliance-os), each bumped above its previous version (gate G11).
+
+### Added
+- **cinematic-shot-prompting** (`marketing-skill/skills/cinematic-shot-prompting`, in the marketing-skills bundle): compiles a prose scene description into a strict seven-slot camera-motion contract for AI video generators (Runway, Kling, Luma) with `scripts/motion_contract_compiler.py`. Thanks to @287523023qq-hue for #1132. It installs with marketing-skills; it has no standalone marketplace entry yet.
+- **monetize** (new `productivity/monetize` plugin): turns one person's career history into a side-income plan with a hidden-skills audit, an opportunity scan, productization, one leverage action for this week, a salary-ceiling benchmark and an AI starter pack. Every income figure is a range with a source or an "estimate, unverified" label, and `scripts/report_lint.py` checks the report against its contract. Thanks to @zhengqiuyang for #1138 (question in #1137). We moved it from `business-growth` to `productivity` as its own plugin, since it serves an individual rather than a company's revenue team, and the market reference now infers the region from the user instead of defaulting to one.
+
+### Changed
+- Daily triage policy (`.github/TRIAGE_POLICY.md` section 2): the routine now lands, merges, closes and comments on its own when an item breaks no repo rule and every check is green, including fully verified release merges, and reports afterwards. Security holds, new third-party connections, red or overridden checks, fork workflow approvals and genuine judgment calls still wait for the maintainer.
+
+### Fixed
+- **statistical-analyst `hypothesis_tester.py`**: the Welch t-test confidence interval used the normal critical value 1.96 while the p-value used the t-distribution, so small samples got a CI that excluded 0 while p said not significant (n=5 vs 5: p=0.074 with CI [0.12, 5.08]; correct CI [-0.32, 5.52]). The CI now uses the t critical value at the Welch-Satterthwaite df. Thanks to @divya0795 for #1141.
+- **risk-management-specialist `fmea_analyzer.py`**: the improvement percentage counted every failure mode without revised scores as if its RPN had fallen to 0 (two modes at RPN 200, one revised to 100, reported 75% instead of 25%). Unrevised entries now keep their original RPN. Thanks to @divya0795 for #1142.
+- Headline counters (skills 415 → 417, tools 824 → 826, references 931 → 934, plugins 112 → 113) the README Marketing row and the harness mirrors, which still reflected the tree before `cinematic-shot-prompting` (#1132) merged. The G12 listing baseline for `marketing-skills` rises by 226 characters to accept that skill's description.
+
+## [2.14.11] - 2026-11-11 — CRA, IEC 62304 and skill hints
+
+Two new compliance plugins: cra-readiness for the EU Cyber Resilience Act, whose Article 14 reporting already
+applies, and medical-device-software for IEC 62304 and IEC 81001-5-1. Eight plugins now ship a quiet
+`UserPromptSubmit` hook that names one of 21 skills that never loaded on their own when a prompt clearly fits it;
+it makes no model or network calls, and `SKILL_ROUTER=0` turns it off (`SKILL_ROUTER_<PLUGIN>=0` for one plugin).
+No renames, so nothing needs a reinstall: `claude plugin update` picks up the hooks, and the new plugins install
+as usual. Changed plugins are bumped; plugins above 2.14.11 from earlier releases keep their versions (gate G11).
+
+### Added
+
+- **cra-readiness plugin: EU Cyber Resilience Act (Regulation (EU) 2024/2847)** (`ra-qm-team/cra-readiness`, also
+  bundled in ra-qm-skills). Article 14 reporting has applied since 11 September 2026 to every in-scope product on
+  the EU market, including products shipped before the CRA; everything else applies from 11 December 2027. Four
+  deterministic stdlib scripts: `cra_scope_classifier.py` (scope and Art 2 exclusions, roles under Arts 19-22 and 24,
+  Annex III/IV class, the conformity routes Art 32 allows, legacy products under Art 69, the Art 13(8) support
+  period, and the CSIRT that receives reports under Art 14(7)); `art14_report_clock.py` (24 h early warning, 72 h
+  notification, final report 14 days after a fix or one month after an incident notification, required content,
+  user notice under Art 14(8), and the Art 64(10)(a) SME carve-out); `annex_i_gap_check.py` (39 ids across Annex I
+  Parts I and II, Annex VII and Annex II, refusing NA on vulnerability handling); `sbom_check.py` (CycloneDX or SPDX
+  JSON, primary component, top-level dependencies per Annex I Part II(1)). Ships the cs-cra-officer agent,
+  `/cs-cra-readiness` and `/cs-cra-report`, three references citing the regulation, Implementing Regulation (EU)
+  2025/2392 and Commission guidance C(2026) 5252, and an Article 14 runbook.
+- **Skill hints for 21 skills that never loaded on their own.** Eight plugins (engineering-skills,
+  engineering-advanced-skills, marketing-skills, product-skills, c-level-skills, agenthub, autoresearch-agent,
+  si) now ship a `UserPromptSubmit` hook, `hooks/skill_router.py`, that names the fitting skill when a prompt
+  clearly matches one (tdd-guide, senior-backend/frontend/devops/secops/data-scientist, gcp-cloud-architect,
+  minimalist, codebase-onboarding, self-eval, tech-debt-tracker, copy-editing, content-humanizer,
+  marketing-psychology, experiment-designer, product-manager-toolkit, roadmap-communicator, cto-advisor,
+  agenthub, autoresearch-agent, remember). Silent otherwise, one hint per plugin per prompt, once per session,
+  no model or network calls; `SKILL_ROUTER=0` turns it off. Measured live on held-out prompts: the skills
+  loaded in 24/84 runs with the hook against 2/84 without, and 0/21 on near misses either way. No new commands:
+  every skill is already `/<plugin>:<skill>`. Per-skill decisions in `audit/silent-skill-triggers-2026-11/`;
+  `scripts/check_skill_router.py` (CI) keeps the copies identical and the routes valid.
+- Daily triage pipeline for community PRs and issues: `scripts/triage_snapshot.py` lists every open item with mechanical signals (CI or manifest changes, network and LLM calls in added code, new dependencies, external domains, commercial wording, untouched issue templates) and a suggested lane, without executing or echoing contributor text. `.github/TRIAGE_POLICY.md` sets the pipeline from snapshot to draft PR on `dev`, the documentation update every PR carries, release prep (CHANGELOG version entry, version lines, the `dev → main` PR, with the tag left to `release.yml`), what runs without the maintainer and what waits for a per-batch go-ahead, and runs contributor code only in a network-less namespace, because every process in the cloud container inherits the session's GitHub access.
+- **medical-device-software plugin: IEC 62304 and IEC 81001-5-1** (`ra-qm-team/medical-device-software`, also
+  bundled in ra-qm-skills). Four deterministic stdlib scripts: `software_safety_classifier.py` (IEC 62304 4.3 class
+  per system and item with the Amendment 1 external-control path and segregation, plus the FDA Basic/Enhanced
+  documentation level, which is assessed before risk controls, and the FD&C Act 524B cyber-device test);
+  `lifecycle_gap_check.py` (every 62304 activity by class, clause 4.4 legacy software, and IEC 81001-5-1 activities
+  with `--security`; unassessed is not MET); `soup_register_check.py` (8.1.2, 5.3.3/5.3.4, 7.1.3, end of support,
+  the 81001-5-1 risk-transfer category as clarified by ISH1:2025, and a CycloneDX/SPDX SBOM cross-check for
+  524B(b)(3)); `trace_matrix_check.py` (requirements to tests, risk controls to hazards and verification, release
+  state). Ships the cs-device-software-lead agent, `/cs-medical-device-software` and `/cs-soup-review`, and four
+  references that label every claim as checked against the primary text, agreed by secondary sources (the
+  paywalled 62304 class table), or unverified (EU harmonisation of EN 62304 and EN IEC 81001-5-1 under the MDR).
+
+### Fixed
+
+- **regulatory-affairs-head** IEC 62304 table no longer marks integration testing required for class A or calls
+  IEC 62304 harmonised under the MDR; **fda-consultant-specialist** names the Basic/Enhanced documentation level
+  that replaced the level of concern in June 2023. ra-qm-skills 2.14.12.
+
+## [2.14.10] - 2026-11-10 — EU AI Act Article 43(1) correction
+
+No new skills and no renames, so nothing needs a reinstall. One compliance fix from the community: the EU AI Act
+skills described the wrong conformity route for biometric systems. Six plugins whose files changed are bumped to
+2.14.10; plugins above that from earlier releases keep their versions (gate G11).
+
+### Fixed
+
+- **EU AI Act Article 43(1) conformity route for biometrics** (#1121, thanks @Johnbjoseph-cybersec). The
+  eu-ai-act-specialist skill, its `conformity_assessment_planner.py`, compliance-os `ai-act-readiness` and the
+  chief-ai-officer-advisor reference said Annex III point 1 (biometrics) always needs a notified body. Under
+  Article 43(1) the provider chooses Annex VI or Annex VII when harmonised standards or common specifications are
+  applied in full, and Annex VII is mandatory only when they do not exist, were not applied or only partly
+  applied, or a standard was published with a restriction. The planner now returns `A_or_H` / `provider_choice`
+  for that case, and no longer offers a notified body for Annex III points 2-8, which Article 43(2) limits to
+  internal control.
+
+## [2.14.9] - 2026-11-05 — a docs site that cannot drift, and CI that tests every harness
+
+No new skills. The docs site now builds every count, list and install line from the tree, so it cannot fall
+behind the repo again; CI now installs the library into the real Codex, Gemini CLI, Hermes and Vibe CLIs and
+measures whether a re-described skill still loads; and VERIFIED.md lists the 152 skills measured to load on
+plain-language prompts. No renames, so nothing needs a reinstall. Plugins whose files changed are bumped;
+plugins changed more than once on dev sit above 2.14.9 (gate G11), up to `engineering-advanced-skills` at 2.14.17.
+
+### Added
+
+- **Docs site generated from the tree** (#1114). A MkDocs hook (`scripts/docs_hooks.py`) runs the page
+  generator at build time, builds the Skills, Agents and Commands navigation from what it generated, and fills
+  every count, the plugin table and a new What's New page (the last five CHANGELOG releases). The site had
+  drifted to 345 skills and 80 plugins against 411 and 110, with about 150 pages missing from the navigation and
+  32 pages whose install commands named plugins that do not exist. Generated pages are no longer committed; 42
+  redirects keep old URLs working. New Hermes and Vibe guides and a harness support matrix. The Pages build runs
+  `--strict`, and gate G14 (`scripts/check_docs_site.py`) fails CI on a hard-coded counter, an unknown install
+  target or a page missing from the navigation.
+- **Docs site navigation, search and sharing** (#1115). Twelve top tabs reduced to six (Home, Skills, Plugins,
+  Agents, Commands, Other Tools); each domain page opens with up to three "Start here" picks and shows one card
+  per plugin group, so plugin-packaged skills are no longer missing from the grid. Search ranks skill pages
+  above the agent and command pages that wrap them. Social cards on the Pages build (with a fallback build
+  without them). `docs-preview.yml` builds docs PRs the way Pages does; `traffic-snapshot.yml` keeps GitHub's
+  14-day traffic data on a `metrics` branch once a `TRAFFIC_TOKEN` secret exists.
+- **Trigger-rate gate on PRs** (#1109, #1112). A PR that adds a skill or changes a skill's name or description
+  runs `scripts/evals/trigger_gate.py` on held-out prompts, base and head description in the same job. It fails
+  on a drop of more than 25 points, a new skill under 50%, any near-miss fire, or a skill it could not measure
+  (an expired token no longer passes silently; the job summary names the cause). Body-only edits make no model
+  call, fork PRs are skipped, and the `trigger-gate-override` label accepts a reviewed failure.
+- **VERIFIED.md: the skills that load when you ask in plain words** (#1116). 152 of the 389 skills tested loaded on every
+  plain-language test prompt and stayed quiet on the near miss. `scripts/build_verified_tier.py` builds the page
+  from `audit/verified-tier/trigger_results.json` (the latest measurement of each skill's live description), and
+  gate G15 fails when the page is stale or lists a skill that no longer exists.
+- **Hero repos** (#1116). `heroes/heroes.json` names standalone plugins that also ship as their own repository, each with a
+  one-line promise: `agent-run-forensics`, `human-gate` and `skill-retro`. `scripts/export_hero.py` generates the
+  repo tree (marketplace.json for `/plugin marketplace add <owner>/<repo>`, a README with both install paths and
+  the trigger result, a link back here), and `hero-sync.yml` pushes it on every change to main. This repo stays the
+  source of truth. The workflow does nothing until a `HERO_SYNC_TOKEN` secret and the target repos exist.
+- **Release notes thank community contributors by GitHub handle**, taken from the commits between the previous
+  tag and the release.
+
+- **Codex, Gemini CLI, Hermes and Mistral Vibe are checked in CI** (#1110). Gate G13
+  (`scripts/check_harness_mirrors.py`) regenerates the `.codex/`, `.gemini/`, `.vibe/` and `.hermes/` mirrors
+  from scratch on every PR and fails on any difference; `--fix` rewrites them. The new `harness-compat.yml`
+  workflow installs each real, open-source CLI (pinned on PRs, latest every Monday), runs the documented install
+  path into an empty HOME and fails unless the harness itself lists every installed skill
+  (`scripts/check_harness_installs.py`). No model is called and no API key is used.
+
+### Changed
+
+- **README first screen rewritten** (#1116). One sentence on what the library is and that its skills are tested, one
+  install command for Claude Code and one for other agents, a pick-your-role table and six verified starting
+  skills. The Claude Code install now comes before Gemini CLI, and stale counts (580 tools, 25 advanced skills,
+  346 Cursor rules) are gone.
+- **Second pass on the 48 skills that still never auto-triggered** (#1111). On a fresh blind prompt set (generated from
+  the old descriptions before any rewrite), 2 runs per prompt, rewriting 43 of them raised exact fires from 23/172
+  to 50/172 with zero near-miss fires. Only the 14 rewrites that improved were kept (ceo-advisor, cfo-advisor,
+  ai-act-readiness, senior-architect, senior-data-engineer, caveman, karpathy-coder, ci-cd-pipeline-builder,
+  migration-architect, pr-review-expert, sql-database-assistant, statistical-analyst, universal-scraping-architect,
+  social-media-analyzer); the rest keep their old text.
+- **Four router skills are now command-only** (`disable-model-invocation: true`): `c-level-skills`,
+  `engineering-advanced-skills`, `ra-qm-skills` and the `self-improving-agent` umbrella. They never fired, and
+  Claude Code already picks among their sibling skills itself; they stay available as slash commands, so nothing
+  breaks and no reinstall is needed.
+
+- `ai-decision-authority` provenance names no former employer (community, @kubersharmax, #1113;
+  `marketing-skills` 2.14.10).
+
+### Fixed
+
+- **Six skills never loaded in Codex** (aeo, deepread, hivemind, loop-library, swedish-mentor, youtube-full).
+  Codex skips a skill folder that holds a `.claude-plugin/` directory, which single-skill plugins keep next to
+  `SKILL.md`. `codex-install.sh` and `codex-install.bat` now drop that folder from the installed copy.
+- **Eight Gemini CLI entries were invisible** (chaos-experiment, flag-cleanup, operator-audit, slo-design and the
+  four `cs-*-review`/`cs-engineer-grill` commands). Gemini skips a SKILL.md without a frontmatter `name:`; the
+  command files now carry one, matching their file names, so Claude Code is unaffected.
+- Vibe and Hermes mirror links for agent-regression-evals, coding-agent-rollout and month-end-close pointed at
+  the standalone copy instead of the bundle copy a fresh sync picks (same content).
+- `generate_trigger_cases.py` now accepts a near-miss prompt the model wraps in a list, instead of writing a case
+  that crashes `run_evals.py`.
+
+## [2.14.8] - 2026-11-03 — skills that load when you ask for them
+
+No new skills. This release is about the ones you already have: 111 skills whose descriptions never made Claude
+Code load them now say what job they do in the words people type, and three oversized SKILL.md files load about
+40% fewer tokens. No renames, so nothing needs a reinstall. Every plugin whose files changed is bumped (31
+plugins); plugins changed more than once on dev sit above 2.14.8 (gate G11 requires each to exceed its dev
+version), up to `engineering-advanced-skills` at 2.14.16.
+
+### Changed
+
+- **Descriptions of 111 skills that never auto-triggered, rewritten** (#1106). A trigger sweep of all 389 unique
+  skills (two realistic prompts and one near miss each, Claude Code 2.1.317) found 112 that fired on neither
+  prompt. Their descriptions now lead with the job in user words and name the situations that should load the
+  skill ("Use whenever the user ..."); script names were dropped so each stays within its old length. On
+  held-out prompts written from the old descriptions, fires went from 57/222 to 85/222 (26% to 38%) with zero
+  false fires before and after, and skills that never fired dropped from 63 to 48. `reflect` is unchanged: its
+  rewrite measured worse. The listing the marketplace adds shrank slightly (98,545 to 97,572 characters) and
+  the G12 baseline was ratcheted down to match. `scripts/evals/run_evals.py` gains `--trigger-only` for sweeps.
+
+- **Three oversized SKILL.md files split into references** (community, @gabrielhavezane-ops, #1101, #1102, #1098).
+  Each body was over Anthropic's 500-line SKILL.md guidance and now loads about 40% fewer tokens; the moved
+  material lives in the skill's `references/` and is linked from the section it left. Workflows, scripts and
+  frontmatter are unchanged.
+  - **senior-frontend** (`engineering-skills` 2.14.8): 572 to about 290 lines. React patterns, Next.js
+    examples, accessibility, testing and quick reference moved to the three existing references.
+  - **senior-secops** (`engineering-skills` 2.14.8): 505 to 276 lines. Workflows 3 and 4, the secure coding
+    checklist, framework summaries, secret scanning and supply chain guidance moved to the existing references.
+  - **copy-editing** (`marketing-skills` 2.14.8): 508 to 240 lines. The full seven-sweep process and checklist
+    moved to the new `references/sweeps-detail.md` (references 916 to 917).
+
+## [2.14.7] - 2026-11-03 — i18n-localization and two built-in name clashes fixed
+
+One new skill requested by the community (#849), and two renames so our names no longer hide Claude Code
+built-ins. **If you installed `deep-research`, reinstall it under its new name** (see Upgrade note). Every plugin
+whose files changed is bumped; plugins changed more than once on dev sit above 2.14.7 (gate G11 requires each
+to exceed its dev version), up to `engineering-advanced-skills` at 2.14.15.
+
+### Upgrade note
+
+- `deep-research` is now `meta-research`. Existing installs show "not found in marketplace" and do not update.
+  Run `/plugin uninstall deep-research@claude-code-skills`, then `/plugin install meta-research@claude-code-skills`.
+  The agent is `cs-meta-research` and the command is `/cs-meta-research`.
+
+### Added
+
+- **i18n-localization** (engineering, standalone plugin 2.14.7, bundled in `engineering-advanced-skills` 2.14.15),
+  requested in #849. Three stdlib scripts with blocking exit codes: `locale_sync.py` checks translation files
+  (JSON/ARB, i18next or ICU, `.properties`, Apple `.strings`, Android XML, gettext `.po`) for missing or empty keys,
+  changed placeholders, ICU syntax, `zero` vs `=0`, and plural categories against the embedded CLDR 49 table;
+  `hardcoded_strings.py` finds UI text that bypasses `t()` in React/Vue/Svelte/HTML; `pseudo_localize.py` builds
+  `en-XA`/`ar-XB` pseudo-locales. Agent `cs-i18n-engineer`, commands `/cs-i18n-check` and `/cs-pseudo-locale`,
+  three references (7-8 sources each) and a CI job example. Eval (3 runs per arm, 8 planted defects): same
+  defects found with and without the skill (24/24), at 43% lower cost and 26% less time with it; the value is a
+  repeatable CI gate, not a quality lift.
+
+### Changed
+
+- **`deep-research` renamed to `meta-research` (reinstall required).** Claude Code 2.1.316 bundles a
+  `deep-research` skill (its fan-out web research workflow), and our plugin skill of the same name hid it.
+  The plugin, skill, agent (`cs-meta-research`) and command (`/cs-meta-research`) are renamed; the method and
+  the upstream catalog pointer are unchanged. Existing installs show "not found in marketplace": run
+  `/plugin uninstall deep-research@claude-code-skills`, then `/plugin install meta-research@claude-code-skills`.
+- **Maintainer command `/review` renamed to `/quality-gate`.** The project command in `.claude/commands/`
+  hid `/review`, which Claude Code uses as an alias of its built-in `/code-review`. The commands README
+  moved to `.claude/COMMANDS.md` (as a file in `.claude/commands/` it loaded as a `/README` command) and now
+  lists every command; `/git:*` commands are confirmed working on 2.1.316.
+- `check_skill_names.py` now reserves the bundled skills and workflows seen in Claude Code 2.1.316
+  (`deep-research`, `autopilot`, `bugfix`, `dashboard`, `docs`, `investigate`, `design`, `slides`, `dataviz`,
+  `team-onboarding`, `import`, `color`).
+
+### Fixed
+
+- Mistral Vibe and Hermes mirrors: the sync scripts now read folded YAML descriptions (`description: >`), so
+  `caveman` (both mirrors) and 13 more skills (Vibe) no longer show the description `>`. The Vibe mirror
+  also gains the seven skills added in v2.14.3 to v2.14.7 (access-lifecycle, agent-run-forensics,
+  cmmc-readiness, commit-craft, design-qa, i18n-localization, mcp-oauth-triage); Hermes gains i18n-localization.
+
+## [2.14.6] - 2026-11-02 — agent-run-forensics and a security audit that covers every skill
+
+One new skill, a security audit that now runs on every changed skill (all 409 pass `--strict`, with a real
+shell-injection bug and hardcoded fallback secrets fixed along the way), hardened workflows, and community
+fixes. Every plugin whose files changed is bumped; plugins changed more than once on dev sit above 2.14.6
+(gate G11 requires each to exceed its dev version), up to `engineering-advanced-skills` at 2.14.13.
+
+### CI
+
+- Workflows read PR titles, labels and other event text from environment variables instead of inline shell,
+  closing a PR-title shell-injection path in `claude-code-review.yml`. The Tessl step uses `tessl review run`
+  and stays skipped and non-blocking until a `TESSL_TOKEN` is configured.
+
+### Added
+
+- **agent-run-forensics** (`engineering/agent-run-forensics/` at 2.14.6, also bundled in `engineering-advanced-skills`
+  at 2.14.11). Answers questions about past agent runs from the transcript Claude Code or Codex already wrote,
+  not from memory; the idea came from PR #1016 and was rebuilt with no third-party tool. `trace_finder.py` finds
+  the run by repo, time window, touched file or command text. `trace_timeline.py` numbers every step with its
+  exit code, lists every file the run changed (SILENT when the agent never named it) and walks back from any
+  step with each causal edge labelled recorded or inferred by a named rule. `claim_checker.py` tests a summary's
+  claims against the run and returns STALE when tests passed before a later edit, PARTIAL when exit 0 belongs
+  to the last command of a pipe, and CONTRADICTED with the step. Secrets are always redacted. A fail-open
+  UserPromptSubmit hook names the session's transcript path when a prompt asks about past work. Ships
+  `cs-run-forensics`, `/cs-run-forensics`, `/cs-check-claims` and three cited references.
+
+### Changed
+
+- `CONVENTIONS.md` and `SKILL_PIPELINE.md`: the `plugin.json` example uses the canonical `"skills": ["./"]` array form (Claude Code 2.1.144+). Authoring metadata goes in `.claude-plugin/authoring-notes.json`, not `plugin.json`.
+- `SKILL_PIPELINE.md`: the per-commit rule updates a category's `README.md` and `CLAUDE.md` only when the catalog changes.
+- `CONVENTIONS.md` and `CLAUDE.md`: skill, domain and version counts match `derive_counters.py`; the frontmatter rule allows `license` and `metadata`, as `check_frontmatter.py` already does (docs from #1087, #1089 and #1088 by @gabrielhavezane-ops).
+
+### Fixed
+
+- `CONTRIBUTING.md`: documents how to run the repo counters test (`python3 -m unittest scripts/test_derive_counters.py`).
+- **universal-scraping-architect** (2.14.7): `firecrawl_example.py` and the Firecrawl guide use the firecrawl-py v2 API (`Firecrawl(...).scrape(...)`); the deprecated v1 `FirecrawlApp.scrape_url` call printed a `DeprecationWarning` on every run. The script still stops when `FIRECRAWL_API_KEY` is missing. Reported in #1072 by @JuampiHernandez.
+
+### Verified
+
+- `scripts/derive_counters.py --check` passes. `scripts/test_derive_counters.py` passes 7 of 7 tests.
+
+### Security
+
+- **The skill security audit now audits every changed skill.** Its detect step only found a `SKILL.md` one or
+  two folders deep, so plugin-layout skills and the `engineering/skills/` mirrors were skipped and the check
+  reported "skipped" instead of running; its path filter also missed eleven newer domains. It now walks up to
+  the nearest `SKILL.md`, has no path filter, and re-runs when a draft is marked ready. Before turning it on, all
+  409 skills were brought to a clean `--strict` audit: 36 skills failed with 95 findings.
+- Two findings were real and are fixed. `full-page-screenshot` built shell commands and a generated Python
+  script by pasting the output path into them, so a path containing a quote or `$(...)` ran as code; it now
+  uses argument arrays and JSON-quoted paths. `senior-fullstack` scaffolds fell back to the hardcoded secrets
+  `"change-me"` (Django `SECRET_KEY`, Express `JWT_SECRET`) and `"change-me-in-production"` (FastAPI) when the
+  variable was unset, so a deployment that forgot it signed sessions and tokens with a public key; they now
+  refuse to start without it. The same scaffolder crashed on every template (`str / str`), also fixed.
+- The rest were false positives (advice text, detection rules, test fixtures, install hints, URL fetches the
+  user asks for, guarded deletes) and carry `# noqa: SEC-AUDITOR (reason)`. The auditor gained an
+  `auditor:ignore-start` / `auditor:ignore-end` block for text inside template strings, where a trailing
+  comment would end up in the generated file.
+
+## [2.14.5] - 2026-10-31 — design-qa, commit-craft, skills that fit the listing budget
+
+Two new skills, an audit that cuts the marketplace's share of Claude Code's skill listing from 227k to 97k
+characters, two renames that stop our skills hiding Claude Code built-ins, and command references that
+actually run. Every plugin whose files changed is bumped; most land on 2.14.5, and those changed again after
+their first bump on dev sit above it (gate G11 requires each to exceed its dev version), up to
+`engineering-advanced-skills` at 2.14.10.
+
+### Migration
+
+- **skill-doctor → skill-retro (reinstall required).** The plugin name changed, so an existing install shows
+  as not found in the marketplace: `/plugin uninstall skill-doctor@claude-code-skills`, then
+  `/plugin install skill-retro@claude-code-skills`. Typing `/skill-doctor` now reaches Claude Code's built-in.
+- **autoresearch-agent `loop` → `ar-loop` (update only).** Run `/plugin update autoresearch-agent@claude-code-skills`
+  and type `/ar-loop` instead of `/loop`; the bare `/loop` is Claude Code's scheduler again.
+- **Command names in docs.** `/ar:*`, `/hub:*`, `/em:*` and `/docker:*`-style names never resolved; use the
+  names listed under Changed below.
+
+### Added
+
+- **design-qa** (`product-team/design-qa/`, also bundled in `product-skills`, both at 2.14.5). Built for the
+  request in issue #962: a gate that checks the rendered build before a screen is called done, independent of
+  any third-party product. Three stdlib scripts with blocking exit codes: `finish_lint.py` blocks on click
+  handlers that do nothing, dead links, placeholder copy and focus outlines removed without a replacement,
+  and warns on template defaults (the trait list from Anthropic's `frontend-design` skill) without ever
+  blocking on taste; `state_matrix_checker.py` derives the required loading, empty, error, busy, failure,
+  focus-visible and 320 px states from each surface's kind and treats an unlisted state as missing;
+  `rendered_audit.py` reads a browser snapshot and blocks on WCAG 2.2 AA failures in text contrast, focus
+  visibility, focus obscured, reflow, accessible names and target size (with the 2.5.8 spacing exception).
+  Snapshots come from a read-only collector (`assets/collect_snapshot.js`, DevTools console) or an optional
+  Playwright pass with real Tab keys (`assets/capture_snapshot.mjs`). Ships `cs-design-qa`,
+  `/cs-design-qa`, `/cs-ui-finish-lint`, three cited references and a finish sign-off. Source accessibility
+  stays with `a11y-audit`.
+- **commit-craft** (`engineering/commit-craft/`, also bundled in `engineering-advanced-skills`, both at 2.14.5).
+  Built for the gap named in issue #1004, independently and from public sources: turn a tangled working tree
+  into a reviewable commit series. `commit_planner.py` groups changes in build-safe order (manifest with
+  lockfile, pure moves, formatting, each module's change with its tests, docs, CI), holds back `.env`, keys and
+  tfstate, and flags files that mix formatting with real hunks and moves whose callers' import edits sit in
+  another commit. `secret_gate.py` scans the lines a commit adds (staged, or a range before push) and blocks on
+  provider tokens, high-entropy secrets, sensitive files and conflict markers, with redacted output and
+  waivers that need a reason. `message_linter.py` blocks vague subjects, missing why on large changes and
+  leftover fixup commits, and enforces Conventional Commits only where the repo already uses them. Ships
+  pre-commit, commit-msg and pre-push hooks, `cs-commit-craft`, `/cs-commit-craft`, `/cs-commit-check` and
+  three cited references.
+- **Gate G12** (`scripts/check_listing_budget.py`, blocking ratchet): no plugin may grow the characters it
+  adds to Claude Code's skill listing past its line in `scripts/listing_budget_baseline.txt`; a new plugin is
+  capped at 6,000.
+- **skill-retro** (formerly `skill-doctor`): `--sessions-dir` grades headless `claude -p` stream-json transcripts, such as eval runs.
+
+### Changed
+
+- **`skill-doctor` is now `skill-retro`.** Claude Code 2.1.314 ships a built-in `/skill-doctor` (which loaded
+  skills go unused and what they cost in context), and our plugin skill of the same name hid it. The plugin,
+  skill, agent and command are renamed (`skill-retro`, `cs-skill-retro`, `/cs-skill-retro`), across the
+  marketplace and the Codex, Gemini, Vibe and Hermes mirrors; behaviour is unchanged.
+  **Migration:** an existing install shows as not found in the marketplace. Reinstall it:
+  `/plugin uninstall skill-doctor@claude-code-skills`, then `/plugin install skill-retro@claude-code-skills`.
+- **autoresearch-agent's `loop` skill is now `ar-loop`**, matching `ar-run`, `ar-resume` and `ar-status`. The
+  bare name shadowed Claude Code's built-in `/loop` scheduler. Type `/ar-loop` (or
+  `/autoresearch-agent:ar-loop`) instead of `/loop` or `/autoresearch-agent:loop`; behaviour is unchanged.
+  **Migration:** run `/plugin update autoresearch-agent@claude-code-skills`; no reinstall is needed because
+  the plugin name is unchanged.
+- **Docs name commands that run.** Claude Code namespaces a plugin's commands by its `plugin.json` name, so
+  shorthand prefixes in our docs never resolved. autoresearch-agent's `/ar:` is now the bare `/ar-run`,
+  `/ar-loop`, `/ar-status`, `/ar-resume` and `/autoresearch-agent:setup`. agenthub's `/hub:` is now the bare
+  `/hub-init`, `/hub-run`, `/hub-status` and `/agenthub:spawn|eval|merge|board`. executive-mentor's `/em:` is
+  now `/executive-mentor:<name>`. docker-development, terraform-patterns and helm-chart-builder named
+  sub-commands such as `/docker:optimize` that never existed; they are skill arguments, so the docs now say
+  `/docker-development optimize`. The persona agents' fake `/pm:`, `/devops:`, `/finance:` and `/content:`
+  commands are now named workflows, and the Codex, Cursor and OpenClaw guides no longer list invented
+  commands. `check_command_refs.py` now fails on any `/<prefix>:<name>` whose prefix is not a plugin name.
+- **Skill descriptions rewritten so skills load when they should** (from the 2026-10-30 skill-doctor audit).
+  Claude Code lists every installed skill in about 30,000 characters and shortens descriptions past that;
+  the whole marketplace added 227,301 characters. 356 descriptions now open with the moment to load the
+  skill ("Use for/when/before ...") and name the scripts it runs, and 117 commands that only wrap a skill
+  are hidden from the model with `disable-model-invocation: true` (still typeable). The marketplace now adds
+  96,968 characters. On a 9-skill marketing sample, exact triggers went from 3/36 to 11/36 with no false
+  fires. Vendored descriptions (skillopt-sleep, loop-library) and Matt Pocock's verbatim ones are unchanged.
+- write-a-skill's checklist runner requires the trigger to lead the description and no longer treats
+  skill/tool or user/developer as synonyms. Repo audit: 64 PASS / 270 WARN / 70 FAIL.
+- 47 skills now list reference files and scripts their SKILL.md never named; terraform-patterns moves its
+  pattern catalog to `references/patterns-catalog.md` (SKILL.md 748 to 287 lines).
+- INSTALLATION.md explains the listing budget, `skillListingBudgetFraction` and installing only the bundles
+  you use.
+
+### Fixed
+
+- Seven links pointed outside their plugin and broke once installed: c-level-agents reaches executive-mentor
+  through a `vendor/` symlink, the others name the sibling plugin.
+
+## [2.14.4] - 2026-10-30 — CMMC Level 2 readiness, nightly skill evals
+
+One new skill and a nightly eval harness. The two plugins whose files changed move to 2.14.4:
+`cmmc-readiness` (new) and `ra-qm-skills`. The eval harness lives in `scripts/` and `.github/`, so no
+other plugin changes.
+
+### Added
+
+- **Nightly skill evals** (`scripts/evals/`, `.github/workflows/skill-evals.yml`). Runs the real Claude Code
+  CLI to check that each skill fires on realistic prompts and stays quiet on a near miss (trigger cases for
+  all 384 unique skills), and that answers with a skill pass more of a checklist than without it (6 behaviour
+  cases with a blind, schema-graded judge). A rotation of 15 skills a night, capped at $10, covers the library
+  every 26 nights; results accumulate on the `eval-results` branch. Authenticates with the subscription token
+  (`CLAUDE_CODE_OAUTH_TOKEN`) or an API key, and is off until the `SKILL_EVALS_ENABLED` variable is set.
+
+- **cmmc-readiness** (`ra-qm-team/cmmc-readiness/`, also bundled in `ra-qm-skills`, both at 2.14.4). Built for
+  the CMMC 2.0 Level 2 request in discussion #358, ahead of Phase 2 (Level 2 C3PAO as a condition of award,
+  from 10 November 2026). Three stdlib scripts with blocking exit codes: `sprs_score.py` scores all 110
+  NIST SP 800-171 Rev 2 requirements with the 32 CFR 170.24 weights (partial credit for MFA and non-FIPS
+  encryption, SSP unscored but mandatory), refuses a file that skips any requirement, and blocks on gaps that
+  can never go on a POA&M under 170.21; `poam_closeout.py` checks the POA&M against the score, owners and
+  the 180-day Conditional deadline and prints the expiry and annual affirmation dates; `scope_classifier.py`
+  sorts the asset inventory into the 170.19 categories and blocks on in-scope assets missing from the SSP or
+  inventory and on cloud providers holding CUI without FedRAMP Moderate or an equivalent body of evidence.
+  Ships `cs-cmmc-assessor`, `/cs-cmmc-readiness`, `/cs-sprs-score`, three references with confidence markers
+  and a readiness sign-off. Docs pages for `mcp-oauth-triage` (missed in 2.14.3) regenerated alongside.
+
+## [2.14.3] - 2026-10-29 — Access-review evidence, MCP OAuth triage, community fixes
+
+Two new skills and five fixes, three of them from community contributors. The six plugins whose
+files changed move to 2.14.3: `access-lifecycle` (new), `ra-qm-skills`, `engineering-advanced-skills`,
+`engineering-skills`, `pw` and `markdown-html-skills`.
+
+### Added
+
+- **access-lifecycle** (`ra-qm-team/access-lifecycle/`, also bundled in `ra-qm-skills`). Produces the
+  user-access-review evidence that `soc2-compliance` and the ISO 27001 skills only describe. Three stdlib
+  scripts with blocking exit codes: `access_diff.py` joins the HR roster to account exports and blocks on
+  leavers still enabled or used after their exit date, privileged orphans and ownerless privileged service
+  accounts; `access_review_campaign.py` blocks on accounts the campaign never covered, undecided lines,
+  self-review and revokes not removed inside the policy window, and flags rubber-stamping as a signal;
+  `control_evidence_mapper.py` maps findings to SOC 2, ISO 27001, NIST 800-53, PCI DSS, HIPAA and SOX IPE
+  controls with no PASS status. Inactivity and remediation periods are required flags, not defaults.
+  Ships `cs-access-reviewer`, `/cs-access-review`, `/cs-access-diff`, three references with confidence
+  markers and a sign-off template.
+
+- **mcp-oauth-triage** (`engineering/skills/mcp-oauth-triage/`, in `engineering-advanced-skills`; #1057,
+  contributed by @Ben-Home). Diagnoses an OAuth-backed MCP connector that authenticated before and now
+  returns 401s. `oauth_triage.py` classifies the fault from a token record and a connector log as envelope
+  mismatch, expiry semantics, rotation clobber, binding fault or poisoned negative cache, then names one next
+  probe; `run_fixtures.py` replays six shipped fixtures. Both take `--sample` for gate G9. Standard library only,
+  no network calls.
+
+### Fixed
+
+- **Install docs named plugins that do not exist** (#1058, #1061). README and INSTALLATION.md listed
+  `/plugin install` commands for eight names missing from `marketplace.json`; they now use real standalone
+  plugin names and explain that bundled skills come with their bundle.
+- **`convert.sh` dropped `assets/`** (#1059, contributed by @giriadityatheplankton). Converted integrations
+  now copy `assets/` like `scripts/`, `references/` and `templates/`, removing 47 dead links across 19 skills.
+- **md-slides failed to load in Antigravity** (#1060, contributed by @giriadityatheplankton). Its description
+  contained a literal `---`, which Antigravity's loader treats as the end of the frontmatter.
+- **epic-design pointed at asset files that never existed** (#1051). `SKILL.md` sent agents to
+  `assets/hero-section.html/.css/.js`; the pointers now name the references that hold that material
+  (`examples.md`, `depth-system.md`, `motion-system.md`).
+- **playwright-pro's router skill name did not match its folder** (#1051). `skills/pw/SKILL.md` now
+  declares `name: "pw"`, as the Agent Skills spec requires and as every mirror index already used.
+
+## [2.14.2] - 2026-10-26 — Skills that trigger, OWASP 2025, blocking JSON gate
+
+Remaining P2 items from the v2.14.0 real-state audit. The 43 plugins whose files changed move to 2.14.2.
+
+### Fixed
+
+- **Three popular skills never triggered.** `code-reviewer`, `self-improving-agent` and the
+  productivity `session-handoff` fired on 1 of 24 realistic prompts across two catalogue sizes
+  (2 runs each). Their descriptions now lead with what the user asks for rather than what the
+  skill contains. Same prompts after the change: 15 of 28, with handoff at 8 of 8 and no false
+  fires on near-miss prompts. The engineering `handoff` and `si:remember` descriptions got the
+  same treatment.
+- **OWASP Top 10 references moved from 2021 to 2025.** `security-pen-testing`'s scanner,
+  checklist generator, report example and checklist reference now use the
+  [OWASP Top 10:2025](https://owasp.org/Top10/2025/) codes. SSRF folds into A01, A03 becomes
+  Software Supply Chain Failures, and the new A10 Mishandling of Exceptional Conditions has its
+  own checks. `senior-secops`, `senior-backend` and `senior-security` references follow, and the
+  pen-testing checklist carries a 2021-to-2025 mapping table for existing reports.
+- **`datetime.utcnow()` removed** from 15 scripts and hooks (deprecated since Python 3.12). Output
+  is byte-for-byte the same; a blocking CI step keeps it out.
+- **Gate G9 is now blocking.** It was advisory with 240 JSON-advertising tools lacking
+  `--sample`. Those are frozen in `scripts/smoke_json_baseline.txt`; a new tool without `--sample`
+  fails, and so does a baseline line whose tool gained one, so the backlog only shrinks.
+- **Documentation drift.** INSTALLATION.md described a Vibe layout the installer no longer
+  writes, put the third-party `npx agent-skills-cli` first for Codex and said "205+ skills". 35
+  plugin READMEs had no install line (`claude plugin validate` advice). The agent-harness domain
+  manifests covered 18 of 20 domains and were stale; all 20 are regenerated. The docs site is
+  regenerated, including the renamed `session-handoff` page.
+
+## [2.14.1] - 2026-10-23 — Plugin updates reach existing installs, audit fixes
+
+Fixes from the v2.14.0 real-state audit (clean installs on six harnesses, mirror diffs, trigger
+and behaviour evals). Every plugin moves to version 2.14.1.
+
+> **Action needed: none for Claude Code.** Run `claude plugin update <plugin>@claude-code-skills`
+> (or `/plugin update`) and each plugin moves to 2.14.1. Before this release, updates reported
+> "already at the latest version" and kept old files. **productivity handoff users on Codex,
+> Gemini, Vibe or Hermes:** the skill is now `session-handoff`; reinstall it under the new name.
+
+### Fixed
+
+- **Plugin updates never reached existing installs.** Claude Code caches plugins by version, and
+  70 of 104 plugins changed between v2.12.0 and v2.14.0 without a bump. All 104 plugins are now
+  2.14.1. New blocking gate G11, `scripts/check_plugin_versions.py`, fails a PR that changes a
+  plugin's payload (symlinked vendor files included) without a higher version, or whose
+  marketplace.json and plugin.json versions disagree. `scripts/bump_plugin_versions.py` sets both.
+- **A full Codex install hid every skill description.** With all ~380 skills installed, Codex
+  drops descriptions to fit its prompt budget and cannot choose skills. `codex-install.sh` now
+  asks for `--category a,b`, `--skill` or an explicit `--all`, lists categories when run bare,
+  warns above ~100 installed skills, and stops skill-tester's sample fixture loading as a skill.
+- **Plugin commands and agents called scripts by repo-relative paths.** 343 invocations in 90
+  files across 36 plugins now use `${CLAUDE_PLUGIN_ROOT}/`; two cross-plugin calls go through
+  `vendor/` symlinks. `check_paths.py` (G1) now fails a plugin command or agent that runs a
+  script without `${CLAUDE_PLUGIN_ROOT}`.
+- **month-end-close `reconciliation_matcher.py`** treated "Opening balance" rows as transactions
+  (and advised booking them) and split a 7,980/7,890 transposition into two unrelated items.
+  Opening rows are now balances; a carried-in difference blocks sign-off (R5) and is never
+  booked; same-date digit transpositions pair into one correcting entry.
+- **coding-agent-rollout `settings_linter.py`** missed a password embedded in an `env` connection
+  URL and a shared file pre-approving a production MCP server. S11 now catches URL passwords;
+  new S13 warns on production servers in `enabledMcpjsonServers`.
+- **handoff name collision.** `productivity/handoff`'s skill is now `session-handoff`; Codex,
+  Gemini, Vibe and Hermes previously kept only one of the two `handoff` skills.
+- **Gemini mirror.** Each entry now links the whole skill folder (scripts and references
+  included), dual-published copies and same-named commands are listed once, and the mirror is
+  regenerated: `gemini skills list` conflicts 20 → 0. GEMINI.md documents folder trust.
+- **`convert.sh`** skipped the 7 plugins whose SKILL.md sits at the plugin root
+  (opencode 375 → 382 skills, and the same for Cursor, Windsurf, Kilo, Augment, Aider and
+  Antigravity).
+
+## [2.14.0] - 2026-10-21 — Audit skills, open-source YouTube and plugin-name fixes
+
+Three new plugins from the October audit's new-skill proposals, an open-source-first YouTube
+plugin, and plugin-name fixes that make `claude plugin validate .` pass on the whole marketplace.
+Totals: 398 skills, 766 Python tools, 877 references, 123 agents, 157 commands and 104
+marketplace plugins (derived by `scripts/derive_counters.py`).
+
+> **Action needed for `claude-coach` users (one time).** The plugin is now `power-user-coach`.
+> An existing install shows as "not found in marketplace" until you reinstall:
+> `/plugin uninstall claude-coach@claude-code-skills` then
+> `/plugin install power-user-coach@claude-code-skills`. The skill, commands and agent keep
+> their names.
+
+### Added — three skills from the October audit's new-skill proposals
+
+Each ships as its own marketplace plugin and is mirrored into its domain bundle, with a cs-*
+agent, two `/cs-*` commands, three or four stdlib scripts (all `--help` / `--sample` /
+`--output json`, typed exit codes), three references with per-claim confidence markers, and
+example assets. Each SKILL.md passes the write-a-skill 6-item checklist. Evaluated with
+skill-creator against a no-skill baseline on one realistic prompt per skill: 21/21 assertions
+with the skill, 17/21 without.
+
+- **engineering/agent-regression-evals** — proves an agent, prompt, model or tool change did not
+  make the agent worse. `trajectory_checker.py` grades tool-call paths (strict / unordered /
+  subset / superset; forbidden tools block in every mode); `flake_detector.py` classifies cases
+  from repeated trials, reports pass@k and pass^k with Wilson intervals, and warns when failures
+  cluster in late trials (shared state between trials); `regression_gate.py` averages trials per
+  case, then blocks on a paired CI below zero, a one-sided McNemar result, a critical-case
+  regression, a dropped case, or a quarantine entry without owner and expiry.
+- **engineering/coding-agent-rollout** — for rolling Claude Code out to a team.
+  `settings_linter.py` checks shared, local, user and managed settings against the documented
+  precedence and permission rules (dead `bypassPermissions` in project files, ignored `mcp__*`
+  allows, literal credentials, missing secret denies); `mcp_plugin_inventory.py` lists every MCP
+  server, plugin and marketplace against an approved list and blocks credentials in env,
+  headers, args or URLs; `claude_md_layering_audit.py` resolves CLAUDE.md layers and `@imports`
+  and finds contradictions and token-budget overruns; `adoption_tracker.py` turns local session
+  files into counts only, never transcripts.
+- **finance/month-end-close** — runs the accounting close. `close_calendar_planner.py` orders
+  tasks by dependency, finds the critical path, maps WD+n deadlines to dates and blocks on
+  missing owners or self-reviewed key controls; `reconciliation_matcher.py` matches GL to bank or
+  sub-ledger, builds the proof, ages open items and names likely causes of an unexplained
+  difference (carried-in opening balance, transposition, missed or doubled posting);
+  `flux_analyzer.py` applies the entity's own threshold rule and refuses boilerplate,
+  unquantified or self-reviewed explanations. Control expectations cite COSO 2013 and PCAOB
+  AS 2201, AS 2305 and SAPA 11.
+
+**Counters:** skills 392 → 398 (3 skills, each standalone and bundled); tools 746 → 766;
+references 859 → 877; agents 120 → 123; commands 151 → 157; plugins 101 → 104 (verified via
+`scripts/derive_counters.py --check`).
+
+### Changed
+
+- **`youtube-full` is open-source first.** Every operation (transcripts, search, channel and
+  playlist listing, upload monitoring, handle resolution) now runs on `yt-dlp`,
+  `youtube-transcript-api` and YouTube's public RSS feeds, with no account or API key. The
+  commercial TranscriptAPI backend is now an optional fallback that the agent mentions only
+  when the open-source path is blocked and the user asks, with a note on what data it sends.
+  The sign-up prompt and the `User-Agent: ClaudeCode/1.0` header are removed.
+
+### Fixed
+
+- **`claude-coach` plugin renamed to `power-user-coach`.** Claude Code reserves plugin names
+  starting with `claude-`, so `claude plugin validate .` failed on the whole marketplace. The
+  skill, the `/claude-coach` and `/cs-claude-coach` commands and the `cs-claude-coach` agent keep
+  their names; only the plugin name changes. Existing installs need one reinstall:
+  `/plugin uninstall claude-coach@claude-code-skills` then
+  `/plugin install power-user-coach@claude-code-skills`.
+- **Plugin names match their install names.** Four plugins installed under one name and
+  registered commands under another (`capture-skill` / `capture`, `email-pair` / `email`,
+  `reflect-skill` / `reflect`, `research-orchestrator` / `research`). Their `plugin.json`
+  names now match the marketplace names, so existing installs keep working (Claude Code keys
+  installs on the marketplace name) and only the `/<plugin>:<command>` form changes; the bare
+  `/cs-capture`, `/cs-inbox-setup`, `/cs-inbox-triage`, `/cs-reflect` and `/cs-research`
+  commands are unchanged. `self-improving-agent` keeps its `/si:*` namespace as a documented
+  exception. `check_plugin_json.py --all` now fails on any undocumented mismatch.
+- **Vibe and Hermes mirrors refreshed.** `.vibe/` and `.hermes/` now carry all 379 skills:
+  the six merged since the last sync, the 22 `c-level-agents` skills under their own domain
+  (they were stale links under `c-level-advisor/`, outside the index), and `loop-library`.
+  The sync scripts now include those two domains, find a `SKILL.md` at the domain root, and
+  list a bundle copy and its standalone-plugin twin once instead of twice.
+
+## [2.13.0] - 2026-10-21 — October triage and quality-audit release
+
+First release since v2.12.0. It clears the community backlog that built up over the summer,
+fixes every user-facing defect the October quality audit found, and adds six skills and two
+plugins. Totals: 392 skills, 746 Python tools, 859 references, 120 agents, 151 commands and
+101 marketplace plugins (derived by `scripts/derive_counters.py`).
+
+### Fixed — quality-audit sweep (#1039)
+
+- **Command names that run.** Claude Code runs a plugin command as `/<plugin>:<name>` or as a
+  bare `/<name>`, never as `/cs:<name>`. Every `/cs:<name>` reference in docs, skill
+  descriptions and hook messages now uses a form that resolves (`/cs-<name>`, or the fully
+  qualified `/c-level-agents:decide` style for generic names). The new blocking gate
+  `scripts/check_command_refs.py` keeps it that way. Entries below keep the old spelling as
+  history.
+- **c-level-agents and compliance-os work when installed on their own.** Their agents called
+  scripts through `../../` paths outside the plugin, which a marketplace install does not
+  copy. Each plugin now carries a `vendor/` of relative symlinks, referenced through
+  `${CLAUDE_PLUGIN_ROOT}`.
+- **Orphan skills are installable.** `loop-library` has its own plugin; `boost-asio-pro`,
+  `minimalist` and `strict-api` join the `engineering-advanced-skills` bundle.
+- **Regulatory dates.** EU AI Act timelines follow Regulation (EU) 2026/1744, and the
+  Colorado references cite SB 26-189 instead of the unrelated SB 21-169.
+- **Hooks and scripts.** Two plugin hooks now read stdin JSON and reach Claude; agent-launcher
+  `--sample` honours `--json`; agenthub asks before it merges.
+- **No third-party plugin for cloners.** `.claude/settings.json` no longer enables an
+  external marketplace plugin for everyone who clones the repo.
+
+### Added — community contributions (merged with maintainer fixes)
+
+- **`engineering/hivemind` is an opt-in plugin.** It orchestrates opencode workers on free or
+  local open models and ships outside every bundle. Its README and SKILL.md say plainly that
+  the default model sends code to opencode's hosted service, and how to keep code local with
+  `--model`. It gains a claim-verification stage (`oc-verify.mjs`, plus a verifier persona
+  that runs on a different model) and a `--json` contract with one corrective retry (from
+  #1003 by @Hanishchow; the proposed OpenRouter provider was left out pending a security
+  review).
+- **`research-ops/interview-mapper`**: transcript coding, quote verification against the
+  source, a reliability council and insight synthesis (#992 by @Socialpranker, closes #910).
+- **`finance/passive-deal-screener`**: screens private deals from the passive LP side with
+  fee-drag and benchmark tools. Every verdict carries a not-investment-advice line (#1026 by
+  @dhoovDB).
+- **`engineering-team/red-green-proof`**: prove a bug with a test that fails, passes on the
+  fix, and fails again when the fix is reverted (#1000 by @rooagidev).
+- **`marketing-skill/ai-decision-authority`**: sorts marketing and GTM decisions into
+  AI-primary, collaborative and human-primary zones by stakes and reversibility (#998 by
+  @kubersharmax).
+
+### Fixed — October 2026 issue-triage sweep
+
+- **Codex-valid SKILL.md frontmatter (#1027).** 77 skills carried `version` / `author` /
+  `tags` / `compatible_tools` (and similar) at the top level and 36 descriptions contained
+  `<` or `>`; Codex's skill validator rejects both. The keys now sit under `metadata:` and the
+  descriptions are reworded (`/cs:x <arg>` is now `/cs:x [arg]`). `check_frontmatter.py`
+  fails a SKILL.md that reintroduces either.
+- **Agent frontmatter (from #939, by @benrfairless).** Dead `skills:` values removed from 86
+  agents rather than switched on as preloads, and the ignored `context: fork` removed from 11.
+  The agent template no longer suggests `skills:`, and the gate rejects both keys on agents.
+- **Name collisions.** The two `handoff` plugins are now `handoff-engineering` and
+  `handoff-productivity`. agenthub's and autoresearch-agent's `run` skills are now `hub-run`
+  (`/hub:hub-run`) and `ar-run` (`/ar:ar-run`); `run` joins the reserved-name gate.
+- **Mirrors.** `loop-library` is in the Codex index (#1019); the Gemini sync no longer ships
+  `agents/personas/README.md` and `TEMPLATE.md` as skills (#1001).
+- **focused-fix (#1034)** no longer requires the unbundled `superpowers` plugin.
+
 ### Added — engineering/spinning-up-deep-rl: the first book compiled by book-to-skill
 
 Knowledge-base plugin compiled end-to-end by `engineering/book-to-skill` from OpenAI's

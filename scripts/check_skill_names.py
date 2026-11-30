@@ -27,6 +27,21 @@ RESERVED = {
     "logout", "mcp", "memory", "model", "permissions", "plugin", "pr",
     "resume", "review", "rewind", "settings", "status", "terminal", "todos",
     "usage", "vim",
+    # Bundled skill, not a built-in command, but two plugins both named a skill
+    # `run`, which also made the .codex/skills/run symlink flip between them.
+    "run",
+    # Bundled skills in CC 2.1.314. `skill-doctor` was our engineering plugin's
+    # skill name until v2.14.5 (renamed skill-retro) and hid the built-in report.
+    # `loop` was autoresearch-agent's skill name until v2.14.5 (renamed ar-loop).
+    "skill-doctor", "simplify", "code-review", "security-review", "loop",
+    # Built-in commands seen in a CC 2.1.314 init (2026-10-31).
+    "advisor", "batch", "debug", "effort", "fast", "focus", "goal", "insights",
+    "recap", "rename", "verify",
+    # Bundled skills and workflows in CC 2.1.316 (2026-11-02). `deep-research`
+    # was research/deep-research's skill name until v2.14.7 (renamed
+    # meta-research) and hid the built-in research workflow.
+    "deep-research", "autopilot", "bugfix", "dashboard", "docs", "investigate",
+    "design", "slides", "dataviz", "team-onboarding", "import", "color",
 }
 
 SKIP_DIRS = {".git", ".gemini", ".codex", ".vibe", ".hermes", "docs",
